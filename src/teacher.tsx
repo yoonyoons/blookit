@@ -18,7 +18,7 @@ export function TeacherGate({ path }: { path: string }) {
   if (!me) return <main className="desk"><p className="desk-head">{err || '불러오는 중…'}</p></main>
   if (!me.teacher && me.cloud) return <main className="join dark"><div className="top"><Link to="/" className="plain">학생 입장 화면</Link></div><div className="art"><LightTree bulbs={600} /></div><div className="gate">
     <h1>선생님 화면</h1>
-    {me.ready ? <><p>등록된 선생님의 Google 계정으로 로그인하세요.</p><GoogleButton clientId={me.clientId} onError={setErr} onCredential={async credential => { setErr(''); try { await api('teacher/google', { credential }); await load() } catch (x) { setErr((x as Error).message) } }} /></> : <p>Vercel 환경 변수 GOOGLE_CLIENT_ID와 TEACHER_EMAILS를 넣고 다시 배포해 주세요.</p>}
+    {me.ready ? <><p>Google 계정으로 가입하거나 로그인하면 바로 반을 만들고 게임을 열 수 있어요.</p><GoogleButton clientId={me.clientId} onError={setErr} onCredential={async credential => { setErr(''); try { await api('teacher/google', { credential }); await load() } catch (x) { setErr((x as Error).message) } }} /></> : <p>Vercel 환경 변수 GOOGLE_CLIENT_ID를 넣고 다시 배포해 주세요.</p>}
     <p className="err" role="alert">{err}</p></div></main>
   if (!me.teacher) {
     const setup = !me.ready
@@ -50,7 +50,7 @@ function GoogleButton({ clientId, onCredential, onError }: { clientId: string; o
     const draw = () => {
       if (stop || !box.current) return
       gsi()!.initialize({ client_id: clientId, callback: (r: { credential: string }) => cb.current(r.credential), auto_select: false })
-      gsi()!.renderButton(box.current, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ko', width: 280 })
+      gsi()!.renderButton(box.current, { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ko', width: 280 })
     }
     if (gsi()) { draw(); return () => { stop = true } }
     const s = document.createElement('script')

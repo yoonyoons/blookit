@@ -143,6 +143,8 @@ export function pgBackend(url: string): Backend & { close(): Promise<void> } {
         // 반 행을 잠가 한 반에 게임이 두 개 열리지 않게 한다.
         const [c] = await tx<Row[]>`select id from twinkle.classes where owner = ${owner} and id::text = ${String(classId ?? '')} for update`
         if (!c) throw new G.GameError('반을 골라 주세요.')
+        const [{ n }] = await tx<Row[]>`select count(*)::int as n from twinkle.rooms r where ${mine(owner)} and ${fresh()}`
+        if (n >= 100) throw new G.GameError('하루에 방을 100개까지 열 수 있어요. 내일 다시 열어 주세요.', 429)
         const [{ now }] = await tx<Row[]>`select ${clock()} as now`
         await tx`update twinkle.rooms set status = 'ended' where class_id = ${c.id} and (status = 'lobby' or (status = 'running' and ends_at <= ${Math.floor(now)}))`
         if ((await tx`select 1 from twinkle.rooms where class_id = ${c.id} and status = 'running'`).length) throw new G.GameError('이 반에서 진행 중인 게임이 있어요. 먼저 끝내 주세요.', 409)

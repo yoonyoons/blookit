@@ -11,7 +11,7 @@ export interface AppOptions {
   urls(): string[]
   auth:
     | { kind: 'pin'; ready(): boolean; check(pin: string): boolean; canSetup(req: IncomingMessage): boolean; setup(pin: string): void }
-    | { kind: 'google'; clientId: string; ready: boolean; verify(token: string): Promise<GoogleUser | null>; allowed(email: string): boolean }
+    | { kind: 'google'; clientId: string; ready: boolean; verify(token: string): Promise<GoogleUser | null> }
 }
 const cookie = (r: IncomingMessage) => /(?:^|;\s*)tsid=([a-f0-9]+)/.exec(r.headers.cookie ?? '')?.[1] ?? ''
 async function body(req: IncomingMessage): Promise<any> {
@@ -27,9 +27,7 @@ export function createApi(o: AppOptions) {
   const { auth } = o
   async function session(r: IncomingMessage): Promise<Session | null> {
     const c = cookie(r)
-    const s = c ? await store.session(c) : null
-    // 허용 목록에서 빠진 교사는 로그인이 남아 있어도 바로 막는다.
-    return s && (auth.kind === 'pin' || auth.allowed(s.email)) ? s : null
+    return c ? store.session(c) : null
   }
   async function needTeacher(r: IncomingMessage) {
     const s = await session(r)
@@ -42,11 +40,11 @@ export function createApi(o: AppOptions) {
     let who: Session = { owner: 'local', email: '' }
     if (auth.kind === 'google') {
       if (action !== 'google') throw new G.GameError('Google 계정으로 로그인해 주세요.', 409)
-      if (!auth.ready) throw new G.GameError('Vercel 환경 변수 GOOGLE_CLIENT_ID와 TEACHER_EMAILS를 넣어 주세요.', 503)
+      if (!auth.ready) throw new G.GameError('Vercel 환경 변수 GOOGLE_CLIENT_ID를 넣어 주세요.', 503)
       if (await store.hit(key) > 30) throw new G.GameError('1분 뒤에 다시 시도해 주세요.', 429)
       const u = typeof b.credential === 'string' && b.credential.length < 8192 ? await auth.verify(b.credential) : null
       if (!u) throw new G.GameError('Google 로그인을 확인하지 못했어요. 다시 시도해 주세요.', 401)
-      if (!auth.allowed(u.email)) throw new G.GameError(`${u.email}은 선생님 목록에 없어요. 관리자에게 등록을 부탁하세요.`, 403)
+      // 누구나 가입할 수 있다. 자료는 계정마다 나뉘어 서로 볼 수 없다.
       who = { owner: u.sub, email: u.email }
       await store.ensureTeacher(who.owner)
     } else {
@@ -101,7 +99,7 @@ export function createApi(o: AppOptions) {
     if (s[0] === 'sets') {
       const me = await needTeacher(req)
       if (!post) return store.sets(me)
-      if (!s[1]) { const set = { id: randomBytes(5).toString('hex'), ...G.validateSet(b) }; await store.addSet(me, set); return set }
+      if (!s[1]) { if ((await store.sets(me)).length >= 100) throw new G.GameError('문제 세트는 100개까지 만들 수 있어요.'); const set = { id: randomBytes(5).toString('hex'), ...G.validateSet(b) }; await store.addSet(me, set); return set }
       const missing = () => new G.GameError('문제 세트를 찾지 못했어요.', 404)
       if (s[2] === 'delete') { if (!await store.deleteSet(me, s[1])) throw missing(); return { ok: true } }
       const set = { id: s[1], ...G.validateSet(b) }
