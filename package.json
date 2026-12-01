@@ -1,0 +1,31 @@
+{
+  "name": "twinkle-tree-square",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "server": "node server/index.ts",
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && node server/index.ts",
+    "test": "node --test tests/*.test.ts",
+    "bots": "node scripts/bots.ts"
+  },
+  "dependencies": {
+    "postgres": "^3.4.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "wanted-sans": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

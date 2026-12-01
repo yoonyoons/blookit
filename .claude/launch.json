@@ -1,0 +1,4 @@
+{ "version": "0.0.1", "configurations": [
+  { "name": "game", "runtimeExecutable": "node", "runtimeArgs": ["server/index.ts"], "port": 4173 },
+  { "name": "test-server", "runtimeExecutable": "node", "runtimeArgs": ["scripts/test-server.ts"], "port": 4174 }
+] }
