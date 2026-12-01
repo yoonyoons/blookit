@@ -23,13 +23,16 @@
 
 ## 온라인 배포 (Vercel + Supabase)
 
+교사는 Google 계정으로 로그인해 반을 만들고, 학생은 바뀌지 않는 반 코드와 닉네임으로 들어옵니다. 학습 기록은 교사만 봅니다. 교실 컴퓨터 실행은 지금까지처럼 교사 비밀번호와 방 코드를 쓰고 학습 기록을 남기지 않습니다.
+
 DB는 Supabase `drawing-racing` 프로젝트의 `twinkle` 스키마를 씁니다. 스키마는 `supabase/migrations`에 있고 이미 적용되어 있습니다.
 
 1. Supabase SQL Editor에서 `supabase/role.sql`의 비밀번호만 바꿔 한 번 실행합니다. 바꾼 파일은 커밋하지 않습니다.
 2. Supabase의 **Connect → Transaction pooler** 주소(포트 6543)를 복사해 사용자 이름의 `postgres`를 `twinkle_app`으로, 비밀번호를 1번 값으로 바꿉니다. 사용자 이름 뒤의 `.프로젝트ID`는 그대로 둡니다.
-3. GitHub 저장소를 Vercel에 연결하고 환경 변수 두 개를 넣은 뒤 배포합니다.
+3. GitHub 저장소를 Vercel에 연결하고 환경 변수 세 개를 넣은 뒤 배포합니다.
    - `DATABASE_URL`: 2번 주소
-   - `TEACHER_PIN`: 교사 비밀번호 (8~64글자, 12글자 이상 권장)
+   - `GOOGLE_CLIENT_ID`: Google Cloud에서 만든 웹 애플리케이션용 OAuth 클라이언트 ID. **승인된 JavaScript 원본**에 배포 주소를 넣습니다. 클라이언트 보안 비밀은 쓰지 않습니다.
+   - `TEACHER_EMAILS`: 교사로 쓸 Google 계정 이메일. 여러 명이면 쉼표로 구분합니다.
 
 빌드 설정은 `vercel.json`에 있으므로 Vercel 화면에서 바꾸지 않습니다. 환경 변수를 바꾸면 다시 배포해야 적용됩니다.
-온라인 방은 24시간 뒤 접속이 막히고, 하루 한 번 도는 정리 작업이나 새 방을 열 때 DB에서 지워집니다.
+학생은 방을 연 뒤 24시간까지 접속할 수 있습니다. 게임과 학습 기록은 방을 연 지 30일이 지나면 화면에서 사라지고, 하루 한 번 도는 정리 작업이나 새 방을 열 때 DB에서 지워집니다.

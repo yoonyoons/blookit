@@ -249,6 +249,28 @@ textarea { resize: vertical; }
 .board-foot { display: flex; align-items: center; gap: 20px; min-height: 80px; padding: 1.2vh 4vw; color: var(--haze); }
 .board-foot span:first-child { flex: 1; }
 
+/* 반과 학습 기록 */
+.google { min-height: 44px; color-scheme: light; }
+.who { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; justify-content: flex-end; }
+.who span { color: var(--ink2); overflow-wrap: anywhere; }
+.list .roomrow .cname { grid-column: 2 / -1; color: var(--ink); font-size: 18px; }
+.addclass { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.addclass input { flex: 1 1 240px; max-width: 420px; }
+.pickclass { display: flex; align-items: center; gap: 12px; }
+.pickclass select { font: inherit; min-height: 48px; max-width: 260px; padding: 0 12px; color: var(--ink); background: #fff; border: 1px solid var(--edge); border-radius: var(--r-s); }
+.classcode { font-size: 20px; }
+.classcode b { font-size: 40px; margin-left: 8px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+.tablewrap table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tablewrap th, .tablewrap td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tablewrap th { color: var(--ink2); font-weight: 500; }
+.tablewrap td:first-child { font-weight: 600; }
+.answers { margin-top: 8px; }
+.answers li { display: grid; grid-template-columns: 4em 1fr; padding: 14px 0; border-top: 1px solid var(--line); }
+.answers .ok b { color: var(--fir); }
+.answers .no b { color: var(--red); }
+.bigcode.six { font-size: 13vw; }
+
 @media (hover: hover) {
   .option:hover:not(:disabled, .is-sent), .gift:hover:not(:disabled), .target-grid button:hover:not(:disabled) { background: var(--soft2); }
   .sock:hover { background: var(--soft); }

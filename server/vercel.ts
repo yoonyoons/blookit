@@ -1,12 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createHash, timingSafeEqual } from 'node:crypto'
 import { createApi } from './app.ts'
+import { verifyGoogle } from './google.ts'
 import { pgBackend } from './store-pg.ts'
 
-const sha = (s: string) => createHash('sha256').update(s).digest()
-// 온라인에서는 비밀번호를 환경 변수로만 정하고 화면에서는 만들 수 없다.
-const pin = process.env.TEACHER_PIN ?? ''
-const ready = pin.length >= 8 && pin.length <= 64
+const clientId = (process.env.GOOGLE_CLIENT_ID ?? '').trim()
+// 여기 적힌 계정만 교사가 된다. 비어 있으면 아무도 들어오지 못한다.
+const emails = new Set((process.env.TEACHER_EMAILS ?? '').toLowerCase().split(/[\s,]+/).filter(Boolean))
 
 let api: ReturnType<typeof createApi> | null = null
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
@@ -19,7 +18,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
   api ??= createApi({
     store: pgBackend(url), cloud: true, urls: () => [],
-    pin: { ready: () => ready, check: v => ready && timingSafeEqual(sha(v), sha(pin)), canSetup: () => false },
+    auth: { kind: 'google', clientId, ready: !!clientId && emails.size > 0, verify: t => verifyGoogle(t, clientId), allowed: e => emails.has(e) },
     // Vercel이 덮어쓰는 헤더라 방문자가 꾸며 보낼 수 없다.
     ip: r => String(r.headers['x-real-ip'] ?? r.socket.remoteAddress ?? ''),
   })

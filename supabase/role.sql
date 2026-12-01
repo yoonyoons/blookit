@@ -10,3 +10,5 @@ create policy app on twinkle.players to twinkle_app using (true) with check (tru
 create policy app on twinkle.answers to twinkle_app using (true) with check (true);
 create policy app on twinkle.sessions to twinkle_app using (true) with check (true);
 create policy app on twinkle.tries to twinkle_app using (true) with check (true);
+create policy app on twinkle.teachers to twinkle_app using (true) with check (true);
+create policy app on twinkle.classes to twinkle_app using (true) with check (true);

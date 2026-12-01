@@ -14,7 +14,7 @@ export interface Player {
   windmill: number; calendar: number; sled: boolean; lantern: number
   pranks: { id: string; kind: Prank; from: string; at: number }[]; prankedAt: number
 }
-export interface Room { code: string; title: string; questions: Question[]; status: Status; minutes: number; createdAt: number; startedAt: number | null; endsAt: number | null; players: Player[]; log: (Turn & { playerId: string })[] }
+export interface Room { code: string; title: string; questions: Question[]; status: Status; minutes: number; createdAt: number; startedAt: number | null; endsAt: number | null; players: Player[]; log: (Turn & { playerId: string })[]; entry?: string; className?: string }
 
 const uid = (n = 8) => randomBytes(n).toString('hex')
 export const PRANK_MS = 12_000
@@ -45,6 +45,12 @@ export function validateSet(x: any): Omit<QuestionSet, 'id'> {
   return { title, questions }
 }
 
+export function validateClassName(v: unknown) {
+  const name = typeof v === 'string' ? v.normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim() : ''
+  if (!name || [...name].length > 20) throw new GameError('반 이름은 1~20글자로 적어 주세요.')
+  return name
+}
+
 export function createRoom(set: QuestionSet, minutes: number, taken: (c: string) => boolean, now: number): Room {
   if (![3, 5, 7, 10].includes(minutes)) throw new GameError('시간은 3, 5, 7, 10분 중에서 골라 주세요.')
   let code = ''
@@ -60,8 +66,8 @@ export function join(room: Room, rawName: unknown, now: number): Player {
   tick(room, now)
   if (room.status === 'ended') throw new GameError('이미 끝난 방이에요. 새 코드를 확인해 주세요.')
   const name = typeof rawName === 'string' ? rawName.normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim() : ''
-  if (!name || [...name].length > 8) throw new GameError('별명은 1~8글자로 적어 주세요.')
-  if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) throw new GameError('이미 있는 별명이에요. 다른 별명으로 바꿔 주세요.', 409)
+  if (!name || [...name].length > 8) throw new GameError('닉네임은 1~8글자로 적어 주세요.')
+  if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) throw new GameError('이미 있는 닉네임이에요. 다른 닉네임으로 바꿔 주세요.', 409)
   if (room.players.length >= MAX_PLAYERS) throw new GameError(`방이 가득 찼어요. (최대 ${MAX_PLAYERS}명)`)
   const p: Player = { id: uid(4), token: uid(24), name, bulbs: 0, rate: 3, correct: 0, answered: 0, streak: 0, queue: [], turn: null, last: null, wrong: [], windmill: 0, calendar: 0, sled: false, lantern: 0, pranks: [], prankedAt: 0 }
   room.players.push(p)
@@ -196,7 +202,7 @@ export function ranks(room: Room): RankRow[] {
 
 export function boardState(room: Room, now: number): BoardState {
   tick(room, now)
-  return { status: room.status, code: room.code, title: room.title, minutes: room.minutes, now, startedAt: room.startedAt, endsAt: room.endsAt, ranks: ranks(room) }
+  return { status: room.status, code: room.code, title: room.title, minutes: room.minutes, now, startedAt: room.startedAt, endsAt: room.endsAt, ranks: ranks(room), entry: room.entry ?? room.code, className: room.className ?? '' }
 }
 
 export function playState(room: Room, p: Player, now: number): PlayState {

@@ -18,7 +18,7 @@ json(`${out}/config.json`, {
   version: 3,
   routes: [
     { src: '/assets/(.*)', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
-    { src: '/(.*)', headers: { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' }, continue: true },
+    { src: '/(.*)', headers: { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' }, continue: true },
     { src: '/api/(.*)', dest: '/api' },
     { handle: 'filesystem' },
     { src: '/assets/(.*)', status: 404 },

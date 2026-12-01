@@ -6,8 +6,10 @@ import { api, ApiError, clock, getToken, go, setToken, usePoll, useRemaining } f
 import { PrankLayer } from './prank.tsx'
 import { LightTree } from './tree.tsx'
 
+const CLOUD = !!import.meta.env.VITE_CLOUD
+const DIGITS = CLOUD ? 6 : 5
 export function Join() {
-  const [code, setCode] = useState(() => new URLSearchParams(location.search).get('code')?.replace(/\D/g, '').slice(0, 5) ?? '')
+  const [code, setCode] = useState(() => new URLSearchParams(location.search).get('code')?.replace(/\D/g, '').slice(0, DIGITS) ?? '')
   const [name, setName] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -23,8 +25,8 @@ export function Join() {
       <form className="gate" onSubmit={e => { e.preventDefault(); enter() }}>
         <h1>반짝 트리 광장</h1>
         <p>문제를 맞혀 전구를 모으고, 내 트리를 가장 밝게 켜 보세요.</p>
-        <label>방 코드<input name="code" className="code-in" inputMode="numeric" autoComplete="off" placeholder="숫자 5자리" value={code} maxLength={5} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required /></label>
-        <label>별명<input name="nickname" autoComplete="off" spellCheck={false} placeholder="8글자까지" value={name} maxLength={8} onChange={e => setName(e.target.value)} required /></label>
+        <label>{CLOUD ? '반 코드' : '방 코드'}<input name="code" className="code-in" inputMode="numeric" autoComplete="off" placeholder={`숫자 ${DIGITS}자리`} value={code} maxLength={DIGITS} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required /></label>
+        <label>닉네임<input name="nickname" autoComplete="off" spellCheck={false} placeholder="8글자까지" value={name} maxLength={8} onChange={e => setName(e.target.value)} required /></label>
         <p className="err" role="alert">{err}</p>
         <button className="primary" disabled={busy}>{busy ? '들어가는 중…' : '광장에 들어가기'}</button>
         {getToken() ? <Link to="/play" className="plain">하던 게임으로 돌아가기</Link> : null}
@@ -114,7 +116,7 @@ export function Play() {
   }, [])
   useEffect(() => { if (phaseKey.endsWith('question')) document.querySelector<HTMLElement>('.qtext')?.focus({ preventScroll: true }) }, [phaseKey])
 
-  if (error?.status === 401 || !getToken()) return <main className="join dark"><div className="top" /><div className="art"><LightTree bulbs={0} /></div><div className="gate"><h1>입장 정보가 없어요</h1><p>방이 끝났거나 선생님이 별명을 바꾸도록 내보냈어요.</p><button className="primary" onClick={() => { setToken(null); go('/') }}>다시 들어가기</button></div></main>
+  if (error?.status === 401 || !getToken()) return <main className="join dark"><div className="top" /><div className="art"><LightTree bulbs={0} /></div><div className="gate"><h1>입장 정보가 없어요</h1><p>방이 끝났거나 선생님이 닉네임을 바꾸도록 내보냈어요.</p><button className="primary" onClick={() => { setToken(null); go('/') }}>다시 들어가기</button></div></main>
   if (!s) return <main className="join dark"><div className="top" /><div className="gate"><p role="status">{error?.message ?? '광장으로 가는 중…'}</p></div></main>
 
   return (
@@ -129,7 +131,7 @@ export function Play() {
       <div className="work">
       {s.status === 'running' && s.me.boosts.length ? <p className="boosts">{s.me.boosts.join(', ')}</p> : null}
       {msg || (error as ApiError | null)?.status === 0 ? <p className="err bar" role="alert">{msg || error!.message}</p> : null}
-      {s.status === 'lobby' ? <section className="wait"><h1>들어왔어요!</h1><p>칠판에서 내 별명을 확인하고 시작을 기다려 주세요.</p><p className="names">{s.players.map(p => <span key={p.id} className={p.id === s.me.id ? 'is-me' : ''}>{p.name}</span>)}</p></section> : null}
+      {s.status === 'lobby' ? <section className="wait"><h1>들어왔어요!</h1><p>칠판에서 내 닉네임을 확인하고 시작을 기다려 주세요.</p><p className="names">{s.players.map(p => <span key={p.id} className={p.id === s.me.id ? 'is-me' : ''}>{p.name}</span>)}</p></section> : null}
       {s.status === 'ended' ? <section className="wait"><h1>{s.me.rank}위로 트리를 밝혔어요</h1><p className="final"><span><b>{s.me.bulbs.toLocaleString()}</b>모은 전구</span><span><b>{s.me.correct}</b>맞힌 문제</span><span><b>{s.me.answered}</b>푼 문제</span></p><button className="btn" onClick={() => { setToken(null); go('/') }}>새 방에 들어가기</button></section> : null}
       {s.turn && s.turn.phase !== 'cards' ? <>
         {s.last && s.turn.phase === 'question' ? <p className="last" role="status">{s.last}</p> : null}

@@ -12,5 +12,8 @@ export interface PlayState {
   last: string | null
   prank: null | { id: string; kind: Prank; from: string }
 }
-export interface BoardState { status: Status; code: string; title: string; minutes: number; now: number; startedAt: number | null; endsAt: number | null; ranks: RankRow[] }
+export interface BoardState { status: Status; code: string; title: string; minutes: number; now: number; startedAt: number | null; endsAt: number | null; ranks: RankRow[]; /** 학생이 넣는 코드 */ entry: string; className: string }
 export interface QuestionStat { id: string; text: string; options: string[]; answer: number; counts: number[]; total: number; correct: number; topWrong: number[] }
+export interface ClassInfo { id: string; code: string; name: string }
+export interface StudentRow { name: string; games: number; answered: number; correct: number; last: number }
+export interface StudentGame { code: string; title: string; at: number; bulbs: number; answered: number; correct: number; items: { text: string; options: string[]; answer: number; choice: number }[] }

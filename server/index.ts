@@ -16,8 +16,8 @@ const lan = () => Object.values(networkInterfaces()).flat().filter(l => l?.famil
 
 const api = createApi({
   store: fileBackend, cloud: false, urls: lan, ip: r => r.socket.remoteAddress ?? '',
-  pin: {
-    ready: () => !!db.pin,
+  auth: {
+    kind: 'pin', ready: () => !!db.pin,
     canSetup: isLocal,
     check: pin => !!db.pin && timingSafeEqual(hash(pin, db.pin.salt), Buffer.from(db.pin.hash, 'hex')),
     setup(pin) { const salt = randomBytes(16).toString('hex'); db.pin = { salt, hash: hash(pin, salt).toString('hex') }; save() },
